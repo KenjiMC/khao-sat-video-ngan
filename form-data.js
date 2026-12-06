@@ -27,7 +27,7 @@ export const APPS = [
 ];
 
 export const PART1 = [
-  { id: 'q1_platform', no: 'Câu 1', type: 'single', text: 'Nền tảng video ngắn bạn xem nhiều nhất',
+  { id: 'q1_platform', no: 'Câu 1', type: 'multi', text: 'Nền tảng video ngắn bạn xem nhiều nhất',
     options: ['TikTok', 'YouTube Shorts', 'Facebook Reels', 'Instagram Reels', 'Khác', 'Tôi không xem video ngắn'] },
   { id: 'q2_weekday_hours', no: 'Câu 2', type: 'single', text: 'Số giờ xem video ngắn ngày đi học (trung bình)', options: OPT_DURATION },
   { id: 'q3_weekend_hours', no: 'Câu 3', type: 'single', text: 'Số giờ xem video ngắn ngày cuối tuần/nghỉ (trung bình)', options: OPT_DURATION },
