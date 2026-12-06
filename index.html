@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khảo sát video ngắn và sự tập trung</title>
+  <meta name="description" content="Khảo sát thói quen xem video ngắn và khả năng tập trung của học sinh THPT Chuyên Lương Thế Vinh">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Khảo sát video ngắn <span>THPT Chuyên Lương Thế Vinh</span></div>
+    <nav aria-label="Điều hướng">
+      <button type="button" class="navbtn on" id="nav-survey">Khảo sát</button>
+      <button type="button" class="navbtn" id="nav-admin">Quản trị thống kê</button>
+    </nav>
+  </header>
+
+  <div id="progress" role="progressbar" aria-label="Tiến độ làm khảo sát" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+    <div class="progress-track"><div id="progress-bar"></div></div>
+    <span id="progress-label">0%</span>
+  </div>
+
+  <main>
+    <section id="view-survey" aria-live="polite"></section>
+    <section id="view-admin" hidden></section>
+  </main>
+
+  <footer class="foot">Dự án nghiên cứu học sinh · Mọi câu trả lời đều ẩn danh</footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:1rem">Trang này cần bật JavaScript để làm khảo sát.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

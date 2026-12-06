@@ -1,0 +1,10 @@
+# Trang tĩnh: không cần build. Netlify chỉ cần phục vụ thư mục gốc.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
