@@ -1,9 +1,9 @@
 // =====================================================================
 //  CẤU HÌNH: sửa 3 dòng dưới đây (xem README.md)
 // =====================================================================
-const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
-const ADMIN_EMAILS = ['your-admin-gmail@gmail.com']; // Gmail được xem trang quản trị (phải trùng với hàm is_admin() trong schema.sql)
+const SUPABASE_URL = 'https://fssriugwrecttiwwgcyn.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_W99efhmQHXVUpsytaSn65Q_gCH4qg8Z';
+const ADMIN_EMAILS = ['trinhtankhang6@gmail.com']; // Gmail được xem trang quản trị (phải trùng với hàm is_admin() trong schema.sql)
 const PROOF_BUCKET = 'screen-time-proofs';
 // =====================================================================
 
