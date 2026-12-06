@@ -122,7 +122,7 @@ export const PART3 = [
   { id: 'n3_methods_used', no: 'N3', type: 'multi', text: 'Bạn đã áp dụng cách nào?', hint: 'Chọn tất cả đáp án phù hợp.',
     options: ['Hẹn giờ/giới hạn trong ứng dụng', 'Xóa ứng dụng', 'Để điện thoại xa chỗ học', 'Chế độ không làm phiền', 'Nhờ bạn bè/gia đình nhắc', 'Chưa làm gì'] },
   { id: 'n4_solutions_willing', no: 'N4', type: 'multi', max: 3, text: 'Giải pháp bạn sẵn sàng thử', hint: 'Chọn tối đa 3 đáp án.',
-    options: ['Thử thách "học không điện thoại" theo lớp', 'Giờ "không màn hình" ở trường', 'Câu lạc bộ đọc sách', 'Workshop quản lý thời gian', 'Ứng dụng khóa điện thoại khi học', 'Chia sẻ từ thầy cô/anh chị', 'Khác'] },
+    options: ['Hạn chế sử dụng điện thoại trong giờ học', 'Tăng thời gian tham gia các hoạt động không sử dụng thiết bị điện tử', 'Tổ chức hoạt động đọc sách và chia sẻ sách', 'Workshop quản lý thời gian', 'Tắt thông báo hoặc hạn chế sử dụng điện thoại khi học', 'Học hỏi kinh nghiệm học tập và sử dụng mạng xã hội hợp lý từ anh chị / thầy cô', 'Khác'] },
   { id: 'n5_open_feedback', no: 'N5', type: 'text', optional: true,
     text: 'Điều bạn muốn nhà trường hoặc bạn bè biết về chuyện xem video ngắn và việc học là gì?', hint: 'Không bắt buộc.' },
 ];
