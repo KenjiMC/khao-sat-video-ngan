@@ -53,7 +53,7 @@ export const PROOF_REASONS = ['Không có tính năng này', 'Đã tắt', 'Quê
 export const GUIDE = {
   ios: {
     label: 'iPhone (iOS)',
-    img: 'assets/screen-time-ios.jpg',
+    img: '/screen-time-ios.jpg',
     alt: 'Ba màn hình minh họa: Cài đặt, Screen Time, và chế độ xem Tuần của Screen Time trên iPhone',
     steps: [
       'Mở <b>Cài đặt (Settings)</b>.',
@@ -65,7 +65,7 @@ export const GUIDE = {
   },
   android: {
     label: 'Android',
-    img: 'assets/digital-wellbeing-android.jpg',
+    img: '/digital-wellbeing-android.jpg',
     alt: 'Hai màn hình minh họa: Digital Wellbeing với biểu tượng biểu đồ, và Báo cáo tuần (Weekly report) trên Android',
     steps: [
       'Mở <b>Cài đặt (Settings)</b>.',
