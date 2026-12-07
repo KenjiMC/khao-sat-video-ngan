@@ -16,6 +16,10 @@ export const INTRO = {
 };
 
 export const OPT_DURATION = ['Dưới 30 phút', '30 phút–1 giờ', '1–2 giờ', '2–3 giờ', '3–4 giờ', 'Trên 4 giờ'];
+export const GRADES = ['Lớp 10', 'Lớp 11', 'Lớp 12'];
+export const PART0 = [
+  { id: 'grade', no: '', type: 'single', text: 'Bạn đang học khối lớp nào?', options: GRADES },
+];
 
 // ---------- Phần 1 ----------
 export const APPS = [
