@@ -162,7 +162,6 @@ export const READING_WORDS = READING.paragraphs.join(' ').split(/\s+/).length; /
 
 // correct: chỉ số đáp án đúng (0 = A, 1 = B, 2 = C, 3 = D)
 export const READING_QS = [
-  export const READING_QS = [
   { id: 'reading_q1_answer', no: 'Câu 1', correct: 2,
     text: 'Theo tác giả, vì sao quan niệm "tập trung là món quà trời cho" lại tiện lợi?',
     options: ['Nó giúp người kém tập trung có thêm động lực cố gắng hơn',
