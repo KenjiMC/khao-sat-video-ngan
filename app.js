@@ -224,7 +224,7 @@ function render() {
 
 function renderIntro() {
   const done = (() => { try { return localStorage.getItem('svs_submitted') === '1'; } catch (_) { return false; } })();
-  return `<header class="card-head"><p class="eyebrow">Nhóm D lớp 10 Địa</p><h1>${esc(TITLE)}</h1></header>
+  return `<header class="card-head"><p class="eyebrow">Nhóm 4 lớp 10 Địa</p><h1>${esc(TITLE)}</h1></header>
     ${CONFIGURED ? '' : '<p class="banner">Chế độ xem thử: chưa cấu hình Supabase nên câu trả lời sẽ không được lưu. Xem README.md để kết nối.</p>'}
     ${done ? '<p class="banner info">Thiết bị này đã gửi một phiếu. Mỗi bạn chỉ cần làm khảo sát một lần.</p>' : ''}
     <p class="lead">${esc(INTRO.greeting)}</p>
