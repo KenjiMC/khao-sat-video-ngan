@@ -1,6 +1,6 @@
 // Trang quản trị thống kê: bảng số liệu + biểu đồ Chart.js + phân tích hiện trạng.
 import {
-  PART1, APPS, SCALES, PART3, ENV, READING_QS, READING_WORDS, DG, OPT_DURATION,
+  PART0, GRADES, PART1, APPS, SCALES, PART3, ENV, READING_QS, READING_WORDS, DG, OPT_DURATION,
 } from './form-data.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,6 +54,18 @@ function ibeta(x, a, b) {
   const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
   return x < (a + 1) / (a + b + 2) ? (bt * betacf(a, b, x)) / a : 1 - (bt * betacf(b, a, 1 - x)) / b;
 }
+function anova(groups) {
+  const g = groups.map(nums).filter((a) => a.length > 1);
+  const k = g.length, N = g.reduce((t, a) => t + a.length, 0);
+  if (k < 2 || N - k < 1) return null;
+  const gm = mean(g.flat());
+  let ssb = 0, ssw = 0;
+  g.forEach((a) => { const m = mean(a); ssb += a.length * (m - gm) ** 2; a.forEach((x) => { ssw += (x - m) ** 2; }); });
+  if (!ssw) return null;
+  const df1 = k - 1, df2 = N - k, F = ssb / df1 / (ssw / df2);
+  return { F, df1, df2, p: ibeta(df2 / (df2 + df1 * F), df2 / 2, df1 / 2) };
+}
+const fmtP = (p) => (p == null ? '–' : p < 0.001 ? '< 0,001' : fmt(p, 3));
 const strength = (r) => (r == null ? '–' : Math.abs(r) < 0.1 ? 'rất yếu' : Math.abs(r) < 0.3 ? 'yếu' : Math.abs(r) < 0.5 ? 'vừa' : 'mạnh');
 const direction = (r) => (r == null ? '' : r > 0 ? 'thuận chiều' : 'ngược chiều');
 
@@ -91,7 +103,7 @@ function demoRows(n = 120) {
     const minutes = Math.round(30 + heavy * 330 + rnd() * 40);
     const lik = (base, rev) => { const v = clamp(Math.round(base + (rnd() - 0.5) * 2.2), 1, 5); return rev ? v : v; };
     const r = {
-      id: 'demo-' + i, created_at: new Date(Date.now() - rnd() * 6e8).toISOString(), auth_mode: 'anonymous', consent: true,
+      id: 'demo-' + i, grade: pick(GRADES), created_at: new Date(Date.now() - rnd() * 6e8).toISOString(), auth_mode: 'anonymous', consent: true,
       q1_platform: pick(['TikTok', 'TikTok', 'YouTube Shorts', 'Facebook Reels', 'Instagram Reels', 'Khác']),
       q2_weekday_hours: OPT_DURATION[clamp(Math.floor(heavy * 5.5 + rnd() * 0.8), 0, 5)],
       q3_weekend_hours: OPT_DURATION[clamp(Math.floor(heavy * 5.5 + 1 + rnd() * 0.8), 0, 5)],
@@ -230,7 +242,7 @@ export async function renderAdmin(el, ctx) {
 // ------------------------------------------------------------ Các phần thống kê
 function sections(rows, all, ctx) {
   return [
-    overview(rows), groupCompare(rows), correlations(rows), proofSection(rows, ctx),
+    overview(rows), gradeCompare(rows), groupCompare(rows), correlations(rows), proofSection(rows, ctx),
     '<h3 class="sec">Thống kê từng câu hỏi</h3>',
     part1(rows), part2(rows), part3(rows), part4(rows),
   ].join('');
@@ -261,6 +273,31 @@ function overview(rows) {
     <div class="grid2">${card('Thời gian xem video ngắn: ngày đi học so với cuối tuần', chartBox(wd, 280))}
     ${card('Điểm trung bình các thang đo (câu đảo chiều đã quy đổi 6 − điểm)', table(['Thang đo', 'TB', 'Trung vị', 'SD'], ['TT', 'LV', 'GN', 'CX'].map((c) => [c, fmt(sc(c)), fmt(median(rows.map((r) => r._s[c]))), fmt(sd(rows.map((r) => r._s[c])))])) + chartBox(comp, 200))}</div>
     ${card('Tỷ lệ trả lời đúng từng câu đọc hiểu', chartBox(rq, 220))}`;
+}
+
+function gradeCompare(rows) {
+  const g = GRADES.map((n) => rows.filter((r) => r.grade === n));
+  const metrics = [
+    ['Tổng phút xem/ngày (Câu 9)', (r) => r.q9_total_minutes_per_day, 1],
+    ['Điểm đọc hiểu (/4)', (r) => r.reading_score, 2],
+    ['Tập trung khi đọc (DG1)', (r) => r.dg1_focus_1_5, 2],
+    ['Tập trung học (TT)', (r) => r._s.TT, 2],
+    ['Lướt vô thức (LV)', (r) => r._s.LV, 2],
+    ['Giấc ngủ, sức khỏe (GN)', (r) => r._s.GN, 2],
+    ['Cảm xúc (CX)', (r) => r._s.CX, 2],
+    ['Thời gian đọc (giây)', (r) => r.reading_duration_sec, 0],
+  ];
+  const t = table(['Chỉ số (trung bình)', ...GRADES.map((n, i) => `${n} (n=${g[i].length})`), 'F', 'p (ANOVA)'],
+    metrics.map(([name, f, d]) => { const a = anova(g.map((arr) => arr.map(f))); return [esc(name), ...g.map((arr) => fmt(mean(arr.map(f)), d)), a ? fmt(a.F, 2) : '–', a ? fmtP(a.p) + (a.p < 0.05 ? ' *' : '') : '–']; }));
+  const share = (f) => g.map((arr) => fmtPct(pct(arr.filter(f).length, arr.length)));
+  const t2 = table(['Tỷ lệ theo khối', ...GRADES],
+    [['Xem ≥ 2 giờ/ngày (ngày đi học)', ...share((r) => ['2–3 giờ', '3–4 giờ', 'Trên 4 giờ'].includes(r.q2_weekday_hours))],
+      ['Xem khi đang học (thường xuyên/luôn luôn)', ...share((r) => ['Thường xuyên', 'Luôn luôn'].includes(r.q5_during_study))],
+      ['Xem trước khi ngủ hoặc trên giường', ...share((r) => (r.q4_time_slots || []).some((x) => ['Ngay trước khi ngủ', 'Sau khi đã nằm trên giường'].includes(x)))],
+      ['Cho rằng video ảnh hưởng tiêu cực', ...share((r) => ['Hơi tiêu cực', 'Tiêu cực rõ rệt'].includes(r.n1_impact_perception))]]);
+  const sc = metrics.slice(1, 7).filter((m) => m[0] !== 'Điểm đọc hiểu (/4)' || true);
+  const ch = chartBox(barCfg(sc.map((m) => m[0]), GRADES.map((n, i) => ({ label: n, data: sc.map(([, f]) => Math.round((mean(g[i].map(f)) || 0) * 100) / 100) })), { max: 5 }), 280);
+  return `<h3 class="sec">So sánh theo khối lớp</h3>${card('Khác biệt giữa lớp 10, 11, 12', t + t2 + ch + '<p class="hint">Dấu * là khác biệt có ý nghĩa thống kê (p &lt; 0,05) theo kiểm định ANOVA một yếu tố. Khối có n nhỏ (&lt; 10) chỉ nên xem tham khảo. Biểu đồ dùng thang 0–5 (điểm đọc hiểu là /4).</p>')}`;
 }
 
 function groupOf(m) { return m < 60 ? 0 : m <= 180 ? 1 : 2; }
@@ -337,7 +374,8 @@ function proofSection(rows, ctx) {
 }
 
 function part1(rows) {
-  const out = ['<h3 class="sec">Phần 1. Thói quen sử dụng điện thoại và video ngắn</h3>'];
+  const out = PART0.map((q) => catCard({ ...q, no: 'Thông tin' }, rows));
+  out.push('<h3 class="sec">Phần 1. Thói quen sử dụng điện thoại và video ngắn</h3>');
   PART1.filter((q) => ['single', 'multi'].includes(q.type)).forEach((q) => out.push(catCard(q, rows)));
   // Câu 9
   const apps = APPS.map((name, i) => rows.map((r) => (r.q9_app_durations_json || [])[i]?.minutes_per_day));
@@ -462,7 +500,7 @@ async function deleteProof(ctx, all, id, redraw) {
 function exportCsv(all) {
   if (!all.length) { alert('Chưa có dữ liệu.'); return; }
   const base = [...new Set(all.flatMap((r) => Object.keys(r).filter((k) => k !== '_s')))];
-  const extra = ['is_excluded', 'score_TT', 'score_LV', 'score_GN', 'score_CX', 'reading_words_per_min'];
+  const extra = ['grade_num', 'is_excluded', 'score_TT', 'score_LV', 'score_GN', 'score_CX', 'reading_words_per_min'];
   const cell = (v) => {
     if (v == null) return '';
     const s = Array.isArray(v) ? v.join('; ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
@@ -470,7 +508,7 @@ function exportCsv(all) {
   };
   const lines = [[...base, ...extra].join(',')];
   all.forEach((r) => {
-    const ex = [isNoisy(r), ...['TT', 'LV', 'GN', 'CX'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : ''];
+    const ex = [({ 'Lớp 10': 10, 'Lớp 11': 11, 'Lớp 12': 12 })[r.grade] ?? '', isNoisy(r), ...['TT', 'LV', 'GN', 'CX'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : ''];
     lines.push([...base.map((k) => cell(r[k])), ...ex.map(cell)].join(','));
   });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
