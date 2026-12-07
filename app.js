@@ -8,7 +8,7 @@ const PROOF_BUCKET = 'screen-time-proofs';
 // =====================================================================
 
 import {
-  TITLE, INTRO, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES, PART3, ENV,
+  TITLE, INTRO, PART0, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES, PART3, ENV,
   READING, READING_QS, DG, THANKS,
 } from './form-data.js';
 import { renderAdmin } from './admin.js';
@@ -63,6 +63,7 @@ async function ensureSession() {
 // ---------------------------------------------------------------- Trạng thái
 const SCREENS = [
   { id: 'intro', kind: 'intro' },
+  { id: 'p0', kind: 'questions', title: 'Thông tin chung', lead: 'Chỉ một câu hỏi này, khảo sát vẫn hoàn toàn ẩn danh.', questions: PART0 },
   { id: 'p1', kind: 'questions', title: 'Phần 1. Thói quen sử dụng điện thoại và video ngắn', questions: PART1 },
   { id: 'p2', kind: 'scales', title: 'Phần 2. Tự đánh giá' },
   { id: 'p3', kind: 'questions', title: 'Phần 3. Nhận thức và mong muốn', questions: PART3 },
@@ -517,6 +518,7 @@ function buildRow(user, proofPaths) {
     consent: true,
   };
   if (user) row.user_id = user.id;
+  row.grade = a.grade;
   for (const q of PART1) if (['single', 'multi'].includes(q.type)) row[q.id] = a[q.id];
   row.q9_input_mode = state.apps.mode;
   row.q9_app_durations_json = apps;
