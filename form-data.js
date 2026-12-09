@@ -39,21 +39,19 @@ export const PART1 = [
     options: ['Sáng trước giờ học', 'Giờ ra chơi/giữa buổi', 'Chiều sau khi tan học', 'Tối trong lúc học bài', 'Tối sau khi học xong', 'Ngay trước khi ngủ', 'Sau khi đã nằm trên giường'] },
   { id: 'q5_during_study', no: 'Câu 5', type: 'single', text: 'Bạn có xem video ngắn trong lúc đang học bài không?',
     options: ['Không bao giờ', 'Hiếm khi', 'Thỉnh thoảng', 'Thường xuyên', 'Luôn luôn'] },
-  { id: 'q6_open_count', no: 'Câu 6', type: 'single', text: 'Số lần mở ứng dụng video ngắn mỗi ngày',
-    options: ['1–3', '4–7', '8–15', 'Trên 15', 'Không biết'] },
-  { id: 'q7_overtime', no: 'Câu 7', type: 'single', text: 'Khi mở để xem một video, bạn thường dừng lại sau bao lâu so với dự định?',
+  { id: 'q7_overtime', no: 'Câu 6', type: 'single', text: 'Khi mở để xem một video, bạn thường dừng lại sau bao lâu so với dự định?',
     options: ['Đúng dự định', 'Lố 5–15 phút', 'Lố 15–30 phút', 'Lố trên 30 phút'] },
-  { id: 'q8_purposes', no: 'Câu 8', type: 'multi', max: 3, text: 'Bạn xem video ngắn chủ yếu để', hint: 'Chọn tối đa 3 đáp án.',
+  { id: 'q8_purposes', no: 'Câu 7', type: 'multi', max: 3, text: 'Bạn xem video ngắn chủ yếu để', hint: 'Chọn tối đa 3 đáp án.',
     options: ['Giải trí', 'Giải tỏa căng thẳng', 'Cập nhật xu hướng', 'Học tập, tìm kiến thức', 'Thói quen, rảnh là mở', 'Bạn bè cùng xem', 'Khác'] },
-  { id: 'q9_app_durations_json', no: 'Câu 9', type: 'apps',
+  { id: 'q9_app_durations_json', no: 'Câu 8', type: 'apps',
     text: 'Trung bình mỗi ngày trong 7 ngày gần nhất, bạn dùng các ứng dụng sau trong bao lâu?',
-    hint: 'Hãy mở <b>Screen Time</b> (iPhone) hoặc <b>Digital Wellbeing</b> (Android) để xem số liệu chính xác rồi điền (xem hướng dẫn bên dưới). Nhập <b>0</b> nếu không dùng.' },
-  { id: 'q10_proof', no: 'Câu 10', type: 'proof', text: 'Ảnh chụp Screen Time / Digital Wellbeing (để đối chiếu số liệu tự khai)' },
+    hint: 'Hãy mở <b>Screen Time</b> (iPhone) hoặc <b>Digital Wellbeing</b> (Android) để xem số liệu chính xác rồi điền (xem hướng dẫn bên dưới). Ô nào không dùng thì để trống hoặc nhập <b>0</b>.' },
+  { id: 'q10_proof', no: 'Câu 9', type: 'proof', text: 'Ảnh chụp Screen Time / Digital Wellbeing (để đối chiếu số liệu tự khai)' },
 ];
 
 export const PROOF_REASONS = ['Không có tính năng này', 'Đã tắt', 'Quên thiết bị', 'Khác'];
 
-// Hướng dẫn xem thời gian sử dụng (hiện trong Câu 9)
+// Hướng dẫn xem thời gian sử dụng (hiện trong Câu 8)
 export const GUIDE = {
   ios: {
     label: 'iPhone (iOS)',
@@ -82,7 +80,7 @@ export const GUIDE = {
   notes: [
     'Danh sách ứng dụng thường hiển thị <b>tổng thời gian cả tuần</b>. Hãy chọn đúng ô bên dưới cho số bạn nhập.',
     'Nếu tuần này chưa đủ 7 ngày, bấm mũi tên ‹ để xem tuần trước.',
-    'Không thấy ứng dụng trong danh sách thì nhập 0. Tên menu có thể khác nhau tùy hãng máy.',
+    'Không thấy ứng dụng trong danh sách thì để trống. Tên menu có thể khác nhau tùy hãng máy.',
   ],
 };
 
@@ -99,7 +97,6 @@ export const SCALES = [
   ] },
   { code: 'LV', title: '2B. Lướt vô thức', items: [
     { id: 'lv1', text: 'Nhiều lần tôi mở video ngắn mà không có chủ đích.' },
-    { id: 'lv2', text: 'Tôi thường xem lâu hơn mình định.' },
     { id: 'lv3', text: 'Tôi thấy khó dừng lại khi đang xem.' },
     { id: 'lv4', text: 'Khi không được xem, tôi thấy bứt rứt hoặc thiếu thứ gì đó.' },
     { id: 'lv5', text: 'Tôi đã từng cố giảm thời gian xem nhưng không thành công.' },
@@ -108,12 +105,6 @@ export const SCALES = [
     { id: 'gn1', text: 'Tôi thường đi ngủ muộn hơn dự định vì xem video.' },
     { id: 'gn2', text: 'Tôi thấy mệt, buồn ngủ vào ban ngày.' },
     { id: 'gn3', text: 'Tôi ngủ đủ giấc vào ngày đi học.', reverse: true },
-    { id: 'gn4', text: 'Tôi thấy mắt mỏi hoặc đau đầu sau khi xem điện thoại lâu.' },
-  ] },
-  { code: 'CX', title: '2D. Cảm xúc', items: [
-    { id: 'cx1', text: 'Xem video ngắn xong tôi thấy thoải mái hơn.' },
-    { id: 'cx2', text: 'Xem video ngắn xong tôi cảm thấy tiếc thời gian.' },
-    { id: 'cx3', text: 'Tôi thường so sánh bản thân với người khác trên các video.' },
   ] },
 ];
 
@@ -132,20 +123,16 @@ export const PART3 = [
 ];
 
 // ---------- Phần 4 ----------
-export const ENV = [
-  { id: 'm1', no: 'M1', type: 'single', text: 'Bạn đang ở đâu?',
-    options: ['Phòng riêng ở nhà', 'Phòng chung/khu vực chung ở nhà', 'Lớp học/trường', 'Thư viện/quán cà phê', 'Đang di chuyển/ngoài trời', 'Khác'] },
-  { id: 'm2', no: 'M2', type: 'single', text: 'Mức ồn xung quanh', options: ['Yên tĩnh', 'Hơi ồn', 'Khá ồn'] },
-  { id: 'm3', no: 'M3', type: 'single', text: 'Có người xung quanh nói chuyện hoặc đi lại gần bạn không?', options: ['Không', 'Thỉnh thoảng', 'Thường xuyên'] },
-  { id: 'm4', no: 'M4', type: 'single', text: 'Thiết bị đang dùng để làm khảo sát', options: ['Điện thoại', 'Máy tính bảng', 'Laptop/máy tính để bàn'] },
-  { id: 'm5', no: 'M5', type: 'single', text: 'Thông báo điện thoại lúc này', options: ['Đã tắt/im lặng', 'Vẫn bật nhưng để xa', 'Vẫn bật và để gần tay'] },
-  { id: 'm6', no: 'M6', type: 'single', text: 'Bạn có đang bật nhạc, video hoặc ứng dụng khác song song không?',
-    options: ['Không', 'Có nhạc/âm thanh nền', 'Có video/ứng dụng khác đang mở'] },
-  { id: 'm7', no: 'M7', type: 'single', text: 'Thời điểm hiện tại', options: ['Sáng', 'Trưa/đầu giờ chiều', 'Chiều', 'Tối', 'Khuya (sau 22h)'] },
-  { id: 'm8', no: 'M8', type: 'single', text: 'Bạn đã ngủ đủ đêm qua chưa?', options: ['Đủ', 'Hơi thiếu', 'Thiếu nhiều'] },
-];
 
 export const READING = {
+  prep: {
+    title: 'Trước khi đọc, hãy chuẩn bị:',
+    items: [
+      'Tìm một nơi yên tĩnh, ít người qua lại để làm phần này.',
+      'Tắt thông báo điện thoại (hoặc bật chế độ im lặng) và để điện thoại xa tầm tay.',
+      'Tắt nhạc, video và đóng các ứng dụng, tab khác không cần thiết.',
+    ],
+  },
   title: 'Tập trung: tài năng bẩm sinh hay kỹ năng rèn luyện?',
   intro:
     'Bạn sẽ đọc một đoạn văn khoảng 500 chữ, sau đó trả lời 4 câu hỏi mà không được xem lại đoạn văn. Hãy đọc với tốc độ tự nhiên, không dùng công cụ tra cứu và không chụp màn hình.',
@@ -189,11 +176,40 @@ export const READING_QS = [
 ];
 
 export const DG = [
-  { id: 'dg1_focus_1_5', no: 'DG1', type: 'scale5', text: 'Khi đọc bài trên, mức tập trung của tôi là:', low: 'Rất kém tập trung', high: 'Rất tập trung' },
-  { id: 'dg2_distracted_freq', no: 'DG2', type: 'single', text: 'Tôi bị phân tâm nghĩ sang việc khác (điện thoại, tin nhắn…) khi đọc:', options: ['Không', '1–2 lần', 'Nhiều lần'] },
-  { id: 'dg3_difficulty_1_5', no: 'DG3', type: 'scale5', text: 'Bài đọc này khó với tôi ở mức:', low: 'Rất dễ', high: 'Rất khó' },
-  { id: 'dg4_prior_knowledge', no: 'DG4', type: 'single', text: 'Tôi đã đọc bài này trước đây hoặc biết nội dung:', options: ['Có', 'Không'] },
+  { id: 'dg4_prior_knowledge', no: 'Câu cuối', type: 'single', text: 'Tôi đã đọc bài này trước đây hoặc biết nội dung:', options: ['Có', 'Không'] },
 ];
+
+// ---------- Câu hỏi đã bỏ khỏi form ----------
+// Chỉ dùng cho trang thống kê, để vẫn xem được các phiếu cũ đã trả lời những câu này.
+// Form khảo sát không hiện các câu này nữa.
+export const LEGACY_Q6 =
+  { id: 'q6_open_count', no: 'Câu 6 (cũ)', type: 'single', text: 'Số lần mở ứng dụng video ngắn mỗi ngày',
+    options: ['1–3', '4–7', '8–15', 'Trên 15', 'Không biết'] };
+// Phần 4A cũ (môi trường làm bài đọc), mã cột m1–m8 trong cơ sở dữ liệu
+export const LEGACY_ENV = [
+  { id: 'm1', no: 'M1', type: 'single', text: 'Bạn đang ở đâu?',
+    options: ['Phòng riêng ở nhà', 'Phòng chung/khu vực chung ở nhà', 'Lớp học/trường', 'Thư viện/quán cà phê', 'Đang di chuyển/ngoài trời', 'Khác'] },
+  { id: 'm2', no: 'M2', type: 'single', text: 'Mức ồn xung quanh', options: ['Yên tĩnh', 'Hơi ồn', 'Khá ồn'] },
+  { id: 'm3', no: 'M3', type: 'single', text: 'Có người xung quanh nói chuyện hoặc đi lại gần bạn không?', options: ['Không', 'Thỉnh thoảng', 'Thường xuyên'] },
+  { id: 'm4', no: 'M4', type: 'single', text: 'Thiết bị đang dùng để làm khảo sát', options: ['Điện thoại', 'Máy tính bảng', 'Laptop/máy tính để bàn'] },
+  { id: 'm5', no: 'M5', type: 'single', text: 'Thông báo điện thoại lúc này', options: ['Đã tắt/im lặng', 'Vẫn bật nhưng để xa', 'Vẫn bật và để gần tay'] },
+  { id: 'm6', no: 'M6', type: 'single', text: 'Bạn có đang bật nhạc, video hoặc ứng dụng khác song song không?',
+    options: ['Không', 'Có nhạc/âm thanh nền', 'Có video/ứng dụng khác đang mở'] },
+  { id: 'm7', no: 'M7', type: 'single', text: 'Thời điểm hiện tại', options: ['Sáng', 'Trưa/đầu giờ chiều', 'Chiều', 'Tối', 'Khuya (sau 22h)'] },
+  { id: 'm8', no: 'M8', type: 'single', text: 'Bạn đã ngủ đủ đêm qua chưa?', options: ['Đủ', 'Hơi thiếu', 'Thiếu nhiều'] },
+];
+
+// Câu dạng thang 1–5 đã bỏ (gn4, thang CX, DG1, DG3). Cột trong cơ sở dữ liệu vẫn còn.
+export const LEGACY_LIKERT = [
+  { id: 'gn4', text: 'Tôi thấy mắt mỏi hoặc đau đầu sau khi xem điện thoại lâu. (GN4)' },
+  { id: 'cx1', text: 'Xem video ngắn xong tôi thấy thoải mái hơn. (CX1)' },
+  { id: 'cx2', text: 'Xem video ngắn xong tôi cảm thấy tiếc thời gian. (CX2)' },
+  { id: 'cx3', text: 'Tôi thường so sánh bản thân với người khác trên các video. (CX3)' },
+  { id: 'dg1_focus_1_5', text: 'Khi đọc bài, mức tập trung của tôi (1 = rất kém, 5 = rất tập trung) (DG1)' },
+  { id: 'dg3_difficulty_1_5', text: 'Bài đọc khó ở mức (1 = rất dễ, 5 = rất khó) (DG3)' },
+];
+export const LEGACY_DG2 =
+  { id: 'dg2_distracted_freq', no: 'DG2 (cũ)', type: 'single', text: 'Tôi bị phân tâm nghĩ sang việc khác (điện thoại, tin nhắn…) khi đọc:', options: ['Không', '1–2 lần', 'Nhiều lần'] };
 
 export const THANKS =
   'Cảm ơn bạn đã tham gia! Nếu cảm thấy điện thoại đang ảnh hưởng đến học tập hoặc tâm trạng, bạn nên chia sẻ với thầy cô, phụ huynh hoặc tư vấn học đường.';

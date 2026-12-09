@@ -1,6 +1,6 @@
 // Trang quản trị thống kê: bảng số liệu + biểu đồ Chart.js + phân tích hiện trạng.
 import {
-  PART0, GRADES, PART1, APPS, SCALES, PART3, ENV, READING_QS, READING_WORDS, DG, OPT_DURATION,
+  PART0, GRADES, PART1, APPS, SCALES, PART3, LEGACY_Q6, LEGACY_ENV, LEGACY_LIKERT, LEGACY_DG2, READING_QS, READING_WORDS, DG, OPT_DURATION,
 } from './form-data.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,6 +98,7 @@ function demoRows(n = 120) {
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const rows = [];
+  const P1 = (id) => PART1.find((q) => q.id === id);
   for (let i = 0; i < n; i++) {
     const heavy = rnd(); // 0..1: mức xem nhiều
     const minutes = Math.round(30 + heavy * 330 + rnd() * 40);
@@ -107,16 +108,14 @@ function demoRows(n = 120) {
       q1_platform: pick(['TikTok', 'TikTok', 'YouTube Shorts', 'Facebook Reels', 'Instagram Reels', 'Khác']),
       q2_weekday_hours: OPT_DURATION[clamp(Math.floor(heavy * 5.5 + rnd() * 0.8), 0, 5)],
       q3_weekend_hours: OPT_DURATION[clamp(Math.floor(heavy * 5.5 + 1 + rnd() * 0.8), 0, 5)],
-      q4_time_slots: [pick(PART1[3].options), pick(PART1[3].options)],
-      q5_during_study: PART1[4].options[clamp(Math.floor(heavy * 4 + rnd()), 0, 4)],
-      q6_open_count: pick(PART1[5].options), q7_overtime: PART1[6].options[clamp(Math.floor(heavy * 3 + rnd()), 0, 3)],
-      q8_purposes: [pick(PART1[7].options)],
+      q4_time_slots: [pick(P1('q4_time_slots').options), pick(P1('q4_time_slots').options)],
+      q5_during_study: P1('q5_during_study').options[clamp(Math.floor(heavy * 4 + rnd()), 0, 4)],
+      q7_overtime: P1('q7_overtime').options[clamp(Math.floor(heavy * 3 + rnd()), 0, 3)],
+      q8_purposes: [pick(P1('q8_purposes').options)],
       q9_input_mode: 'week', q9_app_durations_json: APPS.map((a) => ({ app: a, minutes_per_day: Math.round(minutes / 5) })),
       q9_total_minutes_per_day: minutes,
       q10_proof_status: rnd() < 0.6 ? 'Tôi đã tải ảnh' : 'Tôi không thể/không muốn tải ảnh',
       reading_duration_sec: Math.round(120 + rnd() * 160 - heavy * 40), reading_score: clamp(Math.round(3.6 - heavy * 1.6 + (rnd() - 0.5) * 2), 0, 4),
-      dg1_focus_1_5: clamp(Math.round(4.2 - heavy * 1.8 + (rnd() - 0.5) * 1.5), 1, 5),
-      dg2_distracted_freq: pick(['Không', '1–2 lần', '1–2 lần', 'Nhiều lần']), dg3_difficulty_1_5: clamp(Math.round(2.5 + (rnd() - 0.5) * 3), 1, 5),
       dg4_prior_knowledge: rnd() < 0.04 ? 'Có' : 'Không', tab_switch_count: Math.floor(rnd() * 3 + heavy * 3), blur_count: Math.floor(rnd() * 4),
       tab_switch_count_part4: Math.floor(rnd() * 2 + heavy * 2), blur_count_part4: Math.floor(rnd() * 2),
       pre_reading_duration_sec: Math.round(400 + rnd() * 300), total_form_duration_sec: Math.round(700 + rnd() * 500),
@@ -130,7 +129,12 @@ function demoRows(n = 120) {
       r[it.id] = REVERSE.has(it.id) ? 6 - clamp(Math.round(base + (rnd() - 0.5) * 2), 1, 5) : clamp(Math.round(base + (rnd() - 0.5) * 2), 1, 5);
     }));
     PART3.forEach((q) => { if (q.type === 'single') r[q.id] = pick(q.options); else if (q.type === 'multi') r[q.id] = [pick(q.options)]; else r[q.id] = rnd() < 0.15 ? 'Mong thầy cô tổ chức buổi nói chuyện về quản lý thời gian.' : null; });
-    ENV.forEach((q) => { r[q.id] = pick(q.options); });
+    if (i < 40) { // mô phỏng phiếu cũ còn các câu đã bỏ khỏi form
+      r[LEGACY_Q6.id] = pick(LEGACY_Q6.options);
+      LEGACY_ENV.forEach((q) => { r[q.id] = pick(q.options); });
+      r[LEGACY_DG2.id] = pick(LEGACY_DG2.options);
+      LEGACY_LIKERT.forEach((q) => { r[q.id] = clamp(Math.round(3 + (rnd() - 0.5) * 3), 1, 5); });
+    }
     READING_QS.forEach((q) => { r[q.id] = 'ABCD'[rnd() < 0.55 - heavy * 0.2 ? q.correct : Math.floor(rnd() * 4)]; });
     rows.push(r);
   }
@@ -244,7 +248,7 @@ function sections(rows, all, ctx) {
   return [
     overview(rows), gradeCompare(rows), groupCompare(rows), correlations(rows), proofSection(rows, ctx),
     '<h3 class="sec">Thống kê từng câu hỏi</h3>',
-    part1(rows), part2(rows), part3(rows), part4(rows),
+    part1(rows), part2(rows), part3(rows), part4(rows), legacy(rows),
   ].join('');
 }
 
@@ -266,25 +270,23 @@ function overview(rows) {
     label: i ? 'Cuối tuần/nghỉ' : 'Ngày đi học',
     data: OPT_DURATION.map((o) => Math.round(pct(rows.filter((r) => r[f] === o).length, n) * 10) / 10),
   })), { axis: '% số phiếu' });
-  const comp = barCfg(['Tập trung học (TT)', 'Lướt vô thức (LV)', 'Giấc ngủ (GN)', 'Cảm xúc (CX)'],
-    [{ label: 'Điểm trung bình (1–5)', data: ['TT', 'LV', 'GN', 'CX'].map((c) => Math.round(sc(c) * 100) / 100) }], { max: 5 });
+  const comp = barCfg(['Tập trung học (TT)', 'Lướt vô thức (LV)', 'Giấc ngủ (GN)'],
+    [{ label: 'Điểm trung bình (1–5)', data: ['TT', 'LV', 'GN'].map((c) => Math.round(sc(c) * 100) / 100) }], { max: 5 });
   const rq = barCfg(READING_QS.map((q) => q.no), [{ label: '% trả lời đúng', data: READING_QS.map((q, i) => Math.round(pct(rows.filter((r) => r[q.id] === 'ABCD'[q.correct]).length, rows.filter((r) => r[q.id]).length) * 10) / 10) }], { max: 100 });
   return `<h3 class="sec">Tổng quan hiện trạng</h3><div class="tiles">${tiles}</div>
     <div class="grid2">${card('Thời gian xem video ngắn: ngày đi học so với cuối tuần', chartBox(wd, 280))}
-    ${card('Điểm trung bình các thang đo (câu đảo chiều đã quy đổi 6 − điểm)', table(['Thang đo', 'TB', 'Trung vị', 'SD'], ['TT', 'LV', 'GN', 'CX'].map((c) => [c, fmt(sc(c)), fmt(median(rows.map((r) => r._s[c]))), fmt(sd(rows.map((r) => r._s[c])))])) + chartBox(comp, 200))}</div>
+    ${card('Điểm trung bình các thang đo (câu đảo chiều đã quy đổi 6 − điểm)', table(['Thang đo', 'TB', 'Trung vị', 'SD'], ['TT', 'LV', 'GN'].map((c) => [c, fmt(sc(c)), fmt(median(rows.map((r) => r._s[c]))), fmt(sd(rows.map((r) => r._s[c])))])) + chartBox(comp, 200))}</div>
     ${card('Tỷ lệ trả lời đúng từng câu đọc hiểu', chartBox(rq, 220))}`;
 }
 
 function gradeCompare(rows) {
   const g = GRADES.map((n) => rows.filter((r) => r.grade === n));
   const metrics = [
-    ['Tổng phút xem/ngày (Câu 9)', (r) => r.q9_total_minutes_per_day, 1],
+    ['Tổng phút xem/ngày (Câu 8)', (r) => r.q9_total_minutes_per_day, 1],
     ['Điểm đọc hiểu (/4)', (r) => r.reading_score, 2],
-    ['Tập trung khi đọc (DG1)', (r) => r.dg1_focus_1_5, 2],
     ['Tập trung học (TT)', (r) => r._s.TT, 2],
     ['Lướt vô thức (LV)', (r) => r._s.LV, 2],
     ['Giấc ngủ, sức khỏe (GN)', (r) => r._s.GN, 2],
-    ['Cảm xúc (CX)', (r) => r._s.CX, 2],
     ['Thời gian đọc (giây)', (r) => r.reading_duration_sec, 0],
   ];
   const t = table(['Chỉ số (trung bình)', ...GRADES.map((n, i) => `${n} (n=${g[i].length})`), 'F', 'p (ANOVA)'],
@@ -295,7 +297,7 @@ function gradeCompare(rows) {
       ['Xem khi đang học (thường xuyên/luôn luôn)', ...share((r) => ['Thường xuyên', 'Luôn luôn'].includes(r.q5_during_study))],
       ['Xem trước khi ngủ hoặc trên giường', ...share((r) => (r.q4_time_slots || []).some((x) => ['Ngay trước khi ngủ', 'Sau khi đã nằm trên giường'].includes(x)))],
       ['Cho rằng video ảnh hưởng tiêu cực', ...share((r) => ['Hơi tiêu cực', 'Tiêu cực rõ rệt'].includes(r.n1_impact_perception))]]);
-  const sc = metrics.slice(1, 7).filter((m) => m[0] !== 'Điểm đọc hiểu (/4)' || true);
+  const sc = metrics.slice(1, 5);
   const ch = chartBox(barCfg(sc.map((m) => m[0]), GRADES.map((n, i) => ({ label: n, data: sc.map(([, f]) => Math.round((mean(g[i].map(f)) || 0) * 100) / 100) })), { max: 5 }), 280);
   return `<h3 class="sec">So sánh theo khối lớp</h3>${card('Khác biệt giữa lớp 10, 11, 12', t + t2 + ch + '<p class="hint">Dấu * là khác biệt có ý nghĩa thống kê (p &lt; 0,05) theo kiểm định ANOVA một yếu tố. Khối có n nhỏ (&lt; 10) chỉ nên xem tham khảo. Biểu đồ dùng thang 0–5 (điểm đọc hiểu là /4).</p>')}`;
 }
@@ -307,29 +309,29 @@ function groupCompare(rows) {
   rows.forEach((r) => { if (Number.isFinite(r.q9_total_minutes_per_day)) g[groupOf(r.q9_total_minutes_per_day)].push(r); });
   const m = (arr, f) => mean(arr.map(f));
   const metrics = [
-    ['Điểm đọc hiểu (/4)', (r) => r.reading_score], ['Tập trung khi đọc (DG1)', (r) => r.dg1_focus_1_5],
+    ['Điểm đọc hiểu (/4)', (r) => r.reading_score],
     ['Lướt vô thức (LV)', (r) => r._s.LV], ['Tập trung học (TT)', (r) => r._s.TT],
   ];
-  const t = table(['Nhóm (theo tổng thời gian Câu 9)', 'n', ...metrics.map((x) => x[0]), 'DG2 "Nhiều lần"'],
-    g.map((arr, i) => [GROUPS[i], arr.length, ...metrics.map(([, f]) => fmt(m(arr, f))), fmtPct(pct(arr.filter((r) => r.dg2_distracted_freq === 'Nhiều lần').length, arr.length))]));
+  const t = table(['Nhóm (theo tổng thời gian Câu 8)', 'n', ...metrics.map((x) => x[0])],
+    g.map((arr, i) => [GROUPS[i], arr.length, ...metrics.map(([, f]) => fmt(m(arr, f)))]));
   const ch = chartBox(barCfg(GROUPS, metrics.map(([label, f]) => ({ label, data: g.map((arr) => Math.round((m(arr, f) || 0) * 100) / 100) })), { max: 5 }), 280);
   return `<h3 class="sec">So sánh theo nhóm thời lượng xem video ngắn</h3>
-    ${card('Điểm trung bình theo nhóm', t + ch + '<p class="hint">Thời lượng lấy từ tổng phút/ngày ở Câu 9 (tự khai). Mọi chỉ số quy về thang 0–5 để cùng một trục. Nhóm nhỏ (n &lt; 10) chỉ nên xem tham khảo.</p>')}`;
+    ${card('Điểm trung bình theo nhóm', t + ch + '<p class="hint">Thời lượng lấy từ tổng phút/ngày ở Câu 8 (tự khai). Mọi chỉ số quy về thang 0–5 để cùng một trục. Nhóm nhỏ (n &lt; 10) chỉ nên xem tham khảo.</p>')}`;
 }
 
 function correlations(rows) {
   const x = rows.map((r) => r.q9_total_minutes_per_day);
   const pairs = [
-    ['Điểm đọc hiểu (/4)', rows.map((r) => r.reading_score)], ['Tập trung khi đọc (DG1)', rows.map((r) => r.dg1_focus_1_5)],
+    ['Điểm đọc hiểu (/4)', rows.map((r) => r.reading_score)],
     ['Lướt vô thức (LV)', rows.map((r) => r._s.LV)], ['Tập trung học (TT)', rows.map((r) => r._s.TT)], ['Giấc ngủ (GN)', rows.map((r) => r._s.GN)],
   ];
   const body = pairs.map(([name, y]) => { const c = pearson(x, y); return [esc(name), c.n, c.r == null ? '–' : fmt(c.r, 3), c.p == null ? '–' : c.p < 0.001 ? '< 0,001' : fmt(c.p, 3), c.r == null ? '–' : `${strength(c.r)}, ${direction(c.r)}${c.p < 0.05 ? ', có ý nghĩa (p &lt; 0,05)' : ', chưa có ý nghĩa'}`]; });
   const sc = chartBox({
     type: 'scatter',
     data: { datasets: [{ label: 'Mỗi chấm là một phiếu', data: rows.filter((r) => Number.isFinite(r.q9_total_minutes_per_day) && r.reading_score != null).map((r) => ({ x: r.q9_total_minutes_per_day, y: r.reading_score + (Math.random() - 0.5) * 0.3 })), backgroundColor: COLORS[0] + 'aa' }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: 'Tổng phút xem mỗi ngày (Câu 9)' } }, y: { min: -0.5, max: 4.5, title: { display: true, text: 'Điểm đọc hiểu (nhiễu nhẹ để các chấm không chồng nhau)' } } } },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: 'Tổng phút xem mỗi ngày (Câu 8)' } }, y: { min: -0.5, max: 4.5, title: { display: true, text: 'Điểm đọc hiểu (nhiễu nhẹ để các chấm không chồng nhau)' } } } },
   }, 280);
-  return `<h3 class="sec">Tương quan Pearson</h3>${card('Thời lượng xem video (Câu 9) với từng chỉ số', table(['Chỉ số', 'n', 'r', 'p', 'Nhận xét'], body) + sc + '<p class="hint">Chỉ đo mối liên hệ, chưa chứng minh nguyên nhân. Khi viết báo cáo hãy nêu rõ mẫu tự báo cáo và chỉ một trường.</p>')}`;
+  return `<h3 class="sec">Tương quan Pearson</h3>${card('Thời lượng xem video (Câu 8) với từng chỉ số', table(['Chỉ số', 'n', 'r', 'p', 'Nhận xét'], body) + sc + '<p class="hint">Chỉ đo mối liên hệ, chưa chứng minh nguyên nhân. Khi viết báo cáo hãy nêu rõ mẫu tự báo cáo và chỉ một trường.</p>')}`;
 }
 
 function proofSection(rows, ctx) {
@@ -350,13 +352,13 @@ function proofSection(rows, ctx) {
         { label: 'Phiếu', data: withActual.map((r) => ({ x: r.proof_actual_minutes_per_day, y: r.q9_total_minutes_per_day })), backgroundColor: COLORS[0] + 'cc' },
         { label: 'Đường khai đúng (y = x)', type: 'line', data: [{ x: 0, y: 0 }, { x: maxV, y: maxV }], borderColor: COLORS[1], borderDash: [6, 4], pointRadius: 0 },
       ] },
-      options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Thực tế từ ảnh (phút/ngày)' }, min: 0 }, y: { title: { display: true, text: 'Tự khai Câu 9 (phút/ngày)' }, min: 0 } } },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Thực tế từ ảnh (phút/ngày)' }, min: 0 }, y: { title: { display: true, text: 'Tự khai Câu 8 (phút/ngày)' }, min: 0 } } },
     }, 300);
   }
   const ups = rows.filter((r) => r.q10_proof_status === 'Tôi đã tải ảnh');
   const noUp = rows.filter((r) => r.q10_proof_status !== 'Tôi đã tải ảnh' && r.q10_proof_status);
   const reasons = ['Không có tính năng này', 'Đã tắt', 'Quên thiết bị', 'Khác'].map((x) => noUp.filter((r) => r.q10_no_upload_reason === x).length);
-  const status = card(`<span class="qno">Câu 10</span> Tỷ lệ tải ảnh và lý do không tải <small>n = ${ups.length + noUp.length}</small>`,
+  const status = card(`<span class="qno">Câu 9</span> Tỷ lệ tải ảnh và lý do không tải <small>n = ${ups.length + noUp.length}</small>`,
     `<div class="split">${table(['Nội dung', 'n', '%'], [['Đã tải ảnh', ups.length, fmtPct(pct(ups.length, ups.length + noUp.length))], ['Không tải ảnh', noUp.length, fmtPct(pct(noUp.length, ups.length + noUp.length))], ...['Không có tính năng này', 'Đã tắt', 'Quên thiết bị', 'Khác'].map((l, i) => ['&nbsp;&nbsp;Lý do: ' + l, reasons[i], fmtPct(pct(reasons[i], noUp.length))])])}
     ${chartBox({ type: 'doughnut', data: { labels: ['Đã tải ảnh', 'Không tải ảnh'], datasets: [{ data: [ups.length, noUp.length], backgroundColor: [COLORS[0], COLORS[1]] }] }, options: { responsive: true, maintainAspectRatio: false } }, 220)}</div>`);
   const manage = rows.filter((r) => (r.q10_proof_urls || []).length && !r.proof_deleted);
@@ -370,14 +372,14 @@ function proofSection(rows, ctx) {
       <td><button class="btn sm primary" data-a="save-actual" data-id="${esc(r.id)}">Lưu</button> <button class="btn sm danger" data-a="delete-proof" data-id="${esc(r.id)}">Xóa ảnh</button></td></tr>`).join('')}</tbody></table></div>
     <p class="hint">Nhập tổng thời gian của đúng các ứng dụng học sinh đã khai (TikTok, YouTube, Facebook, Instagram và ứng dụng khác) theo ảnh. Sau khi nhập xong hãy bấm "Xóa ảnh" để giữ lời cam kết với học sinh.</p>`
     : '<p class="hint">Không có phiếu nào còn ảnh cần xử lý.</p>';
-  return `<h3 class="sec">Đối chiếu tự khai và Screen Time</h3>${card('Chênh lệch giữa số liệu tự khai (Câu 9) và ảnh (Câu 10)', cmp)}${status}${card('Nhập số liệu từ ảnh và xóa ảnh', list)}`;
+  return `<h3 class="sec">Đối chiếu tự khai và Screen Time</h3>${card('Chênh lệch giữa số liệu tự khai (Câu 8) và ảnh (Câu 9)', cmp)}${status}${card('Nhập số liệu từ ảnh và xóa ảnh', list)}`;
 }
 
 function part1(rows) {
   const out = PART0.map((q) => catCard({ ...q, no: 'Thông tin' }, rows));
   out.push('<h3 class="sec">Phần 1. Thói quen sử dụng điện thoại và video ngắn</h3>');
   PART1.filter((q) => ['single', 'multi'].includes(q.type)).forEach((q) => out.push(catCard(q, rows)));
-  // Câu 9
+  // Câu 8
   const apps = APPS.map((name, i) => rows.map((r) => (r.q9_app_durations_json || [])[i]?.minutes_per_day));
   const totals = rows.map((r) => r.q9_total_minutes_per_day);
   const body = APPS.map((name, i) => [esc(name), nums(apps[i]).length, fmt(mean(apps[i]), 1), fmt(median(apps[i]), 1), fmtPct(pct(nums(apps[i]).filter((x) => x > 0).length, nums(apps[i]).length))]);
@@ -387,9 +389,9 @@ function part1(rows) {
   const otherList = Object.entries(other).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `${esc(k)} (${v})`).join(', ');
   const ch = chartBox(barCfg(APPS.map((a) => a.replace(/ \(.*\)/, '')), [{ label: 'Trung bình (phút/ngày)', data: apps.map((a) => Math.round((mean(a) || 0) * 10) / 10) }], { axis: 'phút/ngày' }), 240);
   const bins = [[0, 30, '< 30'], [30, 60, '30–60'], [60, 120, '60–120'], [120, 180, '120–180'], [180, 240, '180–240'], [240, 1e9, '> 240']];
-  out.push(card('<span class="qno">Câu 9</span> Thời gian dùng từng ứng dụng (phút/ngày, đã quy đổi nếu học sinh nhập tổng tuần)',
+  out.push(card('<span class="qno">Câu 8</span> Thời gian dùng từng ứng dụng (phút/ngày, đã quy đổi nếu học sinh nhập tổng tuần)',
     `<div class="split">${table(['Ứng dụng', 'n', 'TB', 'Trung vị', '% có dùng'], body)}${ch}</div>${otherList ? `<p class="hint">Ứng dụng khác học sinh tự ghi: ${otherList}</p>` : ''}`));
-  out.push(numericCard('Câu 9: phân bố tổng phút xem mỗi ngày', totals, bins, ' phút'));
+  out.push(numericCard('Câu 8: phân bố tổng phút xem mỗi ngày', totals, bins, ' phút'));
   return out.join('');
 }
 
@@ -425,19 +427,18 @@ function part3(rows) {
 
 function part4(rows) {
   const out = ['<h3 class="sec">Phần 4. Bài đọc hiểu</h3>'];
-  ENV.forEach((q) => out.push(catCard(q, rows)));
   const secs = rows.map((r) => r.reading_duration_sec);
   const speed = rows.map((r) => (r.reading_duration_sec > 0 ? READING_WORDS / (r.reading_duration_sec / 60) : null));
   out.push(numericCard('Thời gian đọc đoạn văn (giây)', secs, [[0, 60, '< 60'], [60, 120, '60–120'], [120, 180, '120–180'], [180, 240, '180–240'], [240, 360, '240–360'], [360, 1e9, '> 360']], ' giây'));
   out.push(numericCard(`Tốc độ đọc (chữ/phút, đoạn văn ${READING_WORDS} chữ)`, speed, [[0, 100, '< 100'], [100, 200, '100–200'], [200, 300, '200–300'], [300, 400, '300–400'], [400, 1e9, '> 400']], ' chữ/phút'));
-  // 4C
+  // 4B
   const L = 'ABCD';
   const rowsQ = READING_QS.map((q) => {
     const ans = rows.map((r) => r[q.id]).filter(Boolean);
     return [`<b>${esc(q.no)}</b> ${esc(q.text)}`, ans.length, fmtPct(pct(ans.filter((a) => a === L[q.correct]).length, ans.length)), ...L.split('').map((l) => fmtPct(pct(ans.filter((a) => a === l).length, ans.length)) + (l === L[q.correct] ? ' ✔' : ''))];
   });
   const sc = [0, 1, 2, 3, 4].map((k) => rows.filter((r) => r.reading_score === k).length);
-  out.push(card('Câu hỏi đọc hiểu 4C: tỷ lệ đúng và phân bố đáp án', table(['Câu', 'n', '% đúng', 'A', 'B', 'C', 'D'], rowsQ)
+  out.push(card('Câu hỏi đọc hiểu 4B: tỷ lệ đúng và phân bố đáp án', table(['Câu', 'n', '% đúng', 'A', 'B', 'C', 'D'], rowsQ)
     + `<div class="split">${table(['Điểm đọc hiểu', 'n', '%'], sc.map((c, k) => [k + '/4', c, fmtPct(pct(c, rows.length))]))}${chartBox(barCfg(['0', '1', '2', '3', '4'], [{ label: 'Số phiếu', data: sc }]), 200)}</div>`));
   DG.forEach((q) => {
     if (q.type === 'single') out.push(catCard(q, rows));
@@ -455,6 +456,23 @@ function part4(rows) {
     ['Thời gian làm form trước bài đọc (giây): TB', fmt(mean(rows.map((r) => r.pre_reading_duration_sec)), 0), '–'], ['Tổng thời gian làm form (giây): TB', fmt(mean(rows.map((r) => r.total_form_duration_sec)), 0), '–'],
   ])));
   return out.join('');
+}
+
+// Các câu đã bỏ khỏi form: chỉ hiện khi còn phiếu cũ có trả lời, để dữ liệu cũ không bị mất khỏi thống kê.
+function legacy(rows) {
+  const qs = [LEGACY_Q6, ...LEGACY_ENV, LEGACY_DG2];
+  const has = (q) => rows.some((r) => r[q.id] != null);
+  const used = qs.filter(has);
+  const lk = LEGACY_LIKERT.filter(has);
+  if (!used.length && !lk.length) return '';
+  const nOld = rows.filter((r) => [...qs, ...LEGACY_LIKERT].some((q) => r[q.id] != null)).length;
+  const likertCard = lk.length ? card('Các câu thang 1–5 đã bỏ (giá trị gốc, chưa đảo chiều)', table(['Câu', 'n', 'TB', 'Trung vị', 'SD', '% chọn 4–5'], lk.map((q) => {
+    const v = nums(rows.map((r) => r[q.id]));
+    return [esc(q.text), v.length, fmt(mean(v)), fmt(median(v)), fmt(sd(v)), fmtPct(pct(v.filter((y) => y >= 4).length, v.length))];
+  }))) : '';
+  return `<h3 class="sec">Câu hỏi đã bỏ khỏi form (chỉ gồm phiếu cũ)</h3>
+    <p class="hint">Các câu dưới đây không còn trong form. Số liệu lấy từ ${nOld} phiếu đã gửi trước khi bỏ, nên n nhỏ hơn tổng số phiếu.
+    Gồm: Câu 6 cũ (số lần mở ứng dụng mỗi ngày), M1–M8 (phần 4A cũ về môi trường làm bài đọc), DG1–DG3 (tự đánh giá sau bài đọc), GN4 và thang CX.</p>${used.map((q) => catCard(q, rows)).join('')}${likertCard}`;
 }
 
 // ------------------------------------------------------------ Ảnh, lưu số liệu, xóa ảnh
@@ -500,7 +518,7 @@ async function deleteProof(ctx, all, id, redraw) {
 function exportCsv(all) {
   if (!all.length) { alert('Chưa có dữ liệu.'); return; }
   const base = [...new Set(all.flatMap((r) => Object.keys(r).filter((k) => k !== '_s')))];
-  const extra = ['grade_num', 'is_excluded', 'score_TT', 'score_LV', 'score_GN', 'score_CX', 'reading_words_per_min'];
+  const extra = ['grade_num', 'is_excluded', 'score_TT', 'score_LV', 'score_GN', 'reading_words_per_min'];
   const cell = (v) => {
     if (v == null) return '';
     const s = Array.isArray(v) ? v.join('; ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
@@ -508,7 +526,7 @@ function exportCsv(all) {
   };
   const lines = [[...base, ...extra].join(',')];
   all.forEach((r) => {
-    const ex = [({ 'Lớp 10': 10, 'Lớp 11': 11, 'Lớp 12': 12 })[r.grade] ?? '', isNoisy(r), ...['TT', 'LV', 'GN', 'CX'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : ''];
+    const ex = [({ 'Lớp 10': 10, 'Lớp 11': 11, 'Lớp 12': 12 })[r.grade] ?? '', isNoisy(r), ...['TT', 'LV', 'GN'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : ''];
     lines.push([...base.map((k) => cell(r[k])), ...ex.map(cell)].join(','));
   });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });

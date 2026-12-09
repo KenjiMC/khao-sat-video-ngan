@@ -8,7 +8,7 @@ const PROOF_BUCKET = 'screen-time-proofs';
 // =====================================================================
 
 import {
-  TITLE, INTRO, PART0, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES, PART3, ENV,
+  TITLE, INTRO, PART0, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES, PART3,
   READING, READING_QS, DG, THANKS,
 } from './form-data.js';
 import { renderAdmin } from './admin.js';
@@ -67,13 +67,10 @@ const SCREENS = [
   { id: 'p1', kind: 'questions', title: 'Phần 1. Thói quen sử dụng điện thoại và video ngắn', questions: PART1 },
   { id: 'p2', kind: 'scales', title: 'Phần 2. Tự đánh giá' },
   { id: 'p3', kind: 'questions', title: 'Phần 3. Nhận thức và mong muốn', questions: PART3 },
-  { id: 'p4a', kind: 'questions', title: 'Phần 4. Bài đọc hiểu', sub: '4A. Môi trường làm bài đọc',
-    lead: 'Hãy cho biết hoàn cảnh hiện tại của bạn khi làm phần đọc này (không có đáp án đúng/sai).', questions: ENV },
-  { id: 'p4b', kind: 'reading', title: 'Phần 4. Bài đọc hiểu', sub: '4B. Đoạn văn' },
-  ...READING_QS.map((q, i) => ({ id: 'c' + (i + 1), kind: 'rq', qi: i, title: 'Phần 4. Bài đọc hiểu', sub: '4C. Câu hỏi đọc hiểu' })),
-  { id: 'p4d', kind: 'questions', title: 'Phần 4. Bài đọc hiểu', sub: '4D. Tự đánh giá sau bài đọc', questions: DG, last: true },
+  { id: 'p4b', kind: 'reading', title: 'Phần 4. Bài đọc hiểu', sub: '4A. Đoạn văn' },
+  ...READING_QS.map((q, i) => ({ id: 'c' + (i + 1), kind: 'rq', qi: i, title: 'Phần 4. Bài đọc hiểu', sub: '4B. Câu hỏi đọc hiểu' })),
+  { id: 'p4d', kind: 'questions', title: 'Phần 4. Bài đọc hiểu', sub: '4C. Câu hỏi cuối', questions: DG, last: true },
 ];
-const IDX_P4A = SCREENS.findIndex((s) => s.id === 'p4a');
 const IDX_P4B = SCREENS.findIndex((s) => s.id === 'p4b');
 
 const state = {
@@ -166,8 +163,8 @@ function renderApps() {
       ? `<span>${esc(name)}</span><input type="text" class="other-name" data-act="app-name" maxlength="60" placeholder="Tên ứng dụng (nếu có)" value="${esc(s.otherName)}">`
       : `<span>${esc(name)}</span>`;
     return `<tr><th scope="row">${label}</th>
-      <td><input type="number" inputmode="numeric" min="0" max="168" step="1" data-act="app" data-i="${i}" data-f="h" value="${esc(r.h)}" aria-label="${esc(name)} - giờ"></td>
-      <td><input type="number" inputmode="numeric" min="0" max="59" step="1" data-act="app" data-i="${i}" data-f="m" value="${esc(r.m)}" aria-label="${esc(name)} - phút"></td></tr>`;
+      <td><input type="number" inputmode="numeric" min="0" max="168" step="1" placeholder="0" data-act="app" data-i="${i}" data-f="h" value="${esc(r.h)}" aria-label="${esc(name)} - giờ"></td>
+      <td><input type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0" data-act="app" data-i="${i}" data-f="m" value="${esc(r.m)}" aria-label="${esc(name)} - phút"></td></tr>`;
   }).join('');
   return `${guide}${mode}<div class="table-wrap"><table class="apps"><thead><tr><th>Ứng dụng</th><th>Giờ</th><th>Phút</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -175,7 +172,7 @@ function renderApps() {
 function renderProof() {
   const p = state.proof;
   const previews = p.files.map((f, i) => `<figure><img src="${f.url}" alt="Ảnh ${i + 1}"><button type="button" class="x" data-act="proof-remove" data-i="${i}" aria-label="Xóa ảnh ${i + 1}">×</button></figure>`).join('');
-  return `<p class="hint">Hãy chụp màn hình trang thống kê theo hướng dẫn ở Câu 9 và tải lên <b>từ 1 đến 3 ảnh</b>. Chọn chế độ xem <b>"7 ngày"/Tuần</b>, không chọn "Hôm nay". <b>Che hoặc cắt</b> tên bạn, tên thiết bị và mọi thông tin cá nhân. Nhóm nghiên cứu sẽ xóa ảnh sau khi nhập số liệu.</p>
+  return `<p class="hint">Hãy chụp màn hình trang thống kê theo hướng dẫn ở Câu 8 và tải lên <b>từ 1 đến 3 ảnh</b>. Chọn chế độ xem <b>"7 ngày"/Tuần</b>, không chọn "Hôm nay". <b>Che hoặc cắt</b> tên bạn, tên thiết bị và mọi thông tin cá nhân. Nhóm nghiên cứu sẽ xóa ảnh sau khi nhập số liệu.</p>
   <div class="opts">
     <label class="opt"><input type="radio" name="q10_status" value="uploaded" ${p.status === 'uploaded' ? 'checked' : ''}><span>Tôi đã tải ảnh</span></label>
     <label class="opt"><input type="radio" name="q10_status" value="none" ${p.status === 'none' ? 'checked' : ''}><span>Tôi không thể/không muốn tải ảnh</span></label></div>
@@ -238,6 +235,7 @@ function renderIntro() {
 function renderReading() {
   if (state.readingPhase === 'gate') {
     return `<section class="reading-gate"><p class="lead">${esc(READING.intro)}</p>
+      <div class="banner info"><b>${esc(READING.prep.title)}</b><ul class="pledges" style="margin:8px 0 0">${READING.prep.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       <p class="hint">Khi bấm <b>Bắt đầu đọc</b>, đoạn văn sẽ hiện ra. Sau khi bấm <b>Đã đọc xong</b>, đoạn văn sẽ ẩn đi và bạn không thể xem lại.</p>
       <div class="nav">${state.idx > 0 ? '<button type="button" class="btn" data-act="back">Quay lại</button>' : ''}
       <button type="button" class="btn primary" data-act="start-reading">Bắt đầu đọc</button></div></section>`;
@@ -323,7 +321,6 @@ function validateApps() {
   const maxH = s.mode === 'week' ? 168 : 24;
   for (let i = 0; i < s.rows.length; i++) {
     const { h, m } = s.rows[i];
-    if (h === '' || m === '') return `Hãy nhập giờ và phút cho "${APPS[i]}" (nhập 0 nếu không dùng).`;
     if (!Number.isInteger(+h) || +h < 0 || +h > maxH) return `Số giờ của "${APPS[i]}" phải từ 0 đến ${maxH}.`;
     if (!Number.isInteger(+m) || +m < 0 || +m > 59) return `Số phút của "${APPS[i]}" phải từ 0 đến 59.`;
   }
@@ -405,7 +402,7 @@ function bindEvents() {
     if (t.name === 'q10_status') { state.proof.status = t.value; render(); return; }
     if (t.name === 'q10_reason') { state.proof.reason = t.value; return; }
     if (t.type === 'radio' && t.name) {
-      state.answers[t.name] = /^(tt|lv|gn|cx)\d$|^dg[13]_/.test(t.name) ? Number(t.value) : t.value;
+      state.answers[t.name] = /^(tt|lv|gn)\d$/.test(t.name) ? Number(t.value) : t.value;
     } else if (t.type === 'checkbox' && t.name) {
       const max = Number(t.dataset.max) || 0;
       const checked = [...root.querySelectorAll(`input[name="${t.name}"]:checked`)].map((x) => x.value);
@@ -445,11 +442,11 @@ function bindEvents() {
   // Telemetry: chuyển tab / mất focus
   document.addEventListener('visibilitychange', () => {
     if (!state.started || state.done || document.visibilityState !== 'hidden') return;
-    state.tab++; if (state.idx >= IDX_P4A) state.tab4++;
+    state.tab++; if (state.idx >= IDX_P4B) state.tab4++;
   });
   window.addEventListener('blur', () => {
     if (!state.started || state.done) return;
-    state.blur++; if (state.idx >= IDX_P4A) state.blur4++;
+    state.blur++; if (state.idx >= IDX_P4B) state.blur4++;
   });
 
   $('#nav-survey').addEventListener('click', () => { location.hash = ''; });
@@ -529,7 +526,6 @@ function buildRow(user, proofPaths) {
   row.q10_proof_urls = proofPaths && proofPaths.length ? proofPaths : null;
   for (const g of SCALES) for (const it of g.items) row[it.id] = a[it.id];
   for (const q of PART3) row[q.id] = q.type === 'text' ? (a[q.id] || '').trim() || null : a[q.id];
-  for (const q of ENV) row[q.id] = a[q.id];
   READING_QS.forEach((q) => { row[q.id] = a[q.id]; if (a[q.id] === letters[q.correct]) score++; });
   row.reading_score = score;
   row.reading_duration_sec = state.readingSec;
