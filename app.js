@@ -8,7 +8,7 @@ const PROOF_BUCKET = 'screen-time-proofs';
 // =====================================================================
 
 import {
-  TITLE, INTRO, PART0, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES, PART3,
+  TITLE, INTRO, PART0, PART1, APPS, PROOF_REASONS, GUIDE, SCALE_LEGEND, SCALES,
   READING, READING_QS, DG, THANKS,
 } from './form-data.js';
 import { renderAdmin } from './admin.js';
@@ -66,10 +66,9 @@ const SCREENS = [
   { id: 'p0', kind: 'questions', title: 'Thông tin chung', lead: 'Chỉ một câu hỏi này, khảo sát vẫn hoàn toàn ẩn danh.', questions: PART0 },
   { id: 'p1', kind: 'questions', title: 'Phần 1. Thói quen sử dụng điện thoại và video ngắn', questions: PART1 },
   { id: 'p2', kind: 'scales', title: 'Phần 2. Tự đánh giá' },
-  { id: 'p3', kind: 'questions', title: 'Phần 3. Nhận thức và mong muốn', questions: PART3 },
-  { id: 'p4b', kind: 'reading', title: 'Phần 4. Bài đọc hiểu', sub: '4A. Đoạn văn' },
-  ...READING_QS.map((q, i) => ({ id: 'c' + (i + 1), kind: 'rq', qi: i, title: 'Phần 4. Bài đọc hiểu', sub: '4B. Câu hỏi đọc hiểu' })),
-  { id: 'p4d', kind: 'questions', title: 'Phần 4. Bài đọc hiểu', sub: '4C. Câu hỏi cuối', questions: DG, last: true },
+  { id: 'p4b', kind: 'reading', title: 'Phần 3. Bài đọc hiểu', sub: '3A. Đoạn văn' },
+  ...READING_QS.map((q, i) => ({ id: 'c' + (i + 1), kind: 'rq', qi: i, title: 'Phần 3. Bài đọc hiểu', sub: '3B. Câu hỏi đọc hiểu' })),
+  { id: 'p4d', kind: 'questions', title: 'Phần 3. Bài đọc hiểu', sub: '3C. Câu hỏi cuối', questions: DG, last: true },
 ];
 const IDX_P4B = SCREENS.findIndex((s) => s.id === 'p4b');
 
@@ -525,7 +524,6 @@ function buildRow(user, proofPaths) {
   row.q10_no_upload_reason_detail = state.proof.status === 'none' ? (state.proof.detail.trim() || null) : null;
   row.q10_proof_urls = proofPaths && proofPaths.length ? proofPaths : null;
   for (const g of SCALES) for (const it of g.items) row[it.id] = a[it.id];
-  for (const q of PART3) row[q.id] = q.type === 'text' ? (a[q.id] || '').trim() || null : a[q.id];
   READING_QS.forEach((q) => { row[q.id] = a[q.id]; if (a[q.id] === letters[q.correct]) score++; });
   row.reading_score = score;
   row.reading_duration_sec = state.readingSec;

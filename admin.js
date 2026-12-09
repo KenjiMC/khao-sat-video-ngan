@@ -1,6 +1,6 @@
 // Trang quản trị thống kê: bảng số liệu + biểu đồ Chart.js + phân tích hiện trạng.
 import {
-  PART0, GRADES, PART1, APPS, SCALES, PART3, LEGACY_Q6, LEGACY_ENV, LEGACY_LIKERT, LEGACY_DG2, READING_QS, READING_WORDS, DG, OPT_DURATION,
+  PART0, GRADES, PART1, APPS, SCALES, LEGACY_PART3, LEGACY_Q6, LEGACY_ENV, LEGACY_LIKERT, LEGACY_DG2, READING_QS, READING_WORDS, DG, OPT_DURATION,
 } from './form-data.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -128,11 +128,11 @@ function demoRows(n = 120) {
       const base = g.code === 'LV' ? 1.8 + heavy * 2.4 : g.code === 'TT' ? 4 - heavy * 1.6 : g.code === 'GN' ? 1.8 + heavy * 1.8 : 3;
       r[it.id] = REVERSE.has(it.id) ? 6 - clamp(Math.round(base + (rnd() - 0.5) * 2), 1, 5) : clamp(Math.round(base + (rnd() - 0.5) * 2), 1, 5);
     }));
-    PART3.forEach((q) => { if (q.type === 'single') r[q.id] = pick(q.options); else if (q.type === 'multi') r[q.id] = [pick(q.options)]; else r[q.id] = rnd() < 0.15 ? 'Mong thầy cô tổ chức buổi nói chuyện về quản lý thời gian.' : null; });
     if (i < 40) { // mô phỏng phiếu cũ còn các câu đã bỏ khỏi form
       r[LEGACY_Q6.id] = pick(LEGACY_Q6.options);
       LEGACY_ENV.forEach((q) => { r[q.id] = pick(q.options); });
       r[LEGACY_DG2.id] = pick(LEGACY_DG2.options);
+  LEGACY_PART3.forEach((q) => { if (q.type === 'single') r[q.id] = pick(q.options); else if (q.type === 'multi') r[q.id] = [pick(q.options)]; else r[q.id] = rnd() < 0.15 ? 'Mong thầy cô tổ chức buổi nói chuyện về quản lý thời gian.' : null; });
       LEGACY_LIKERT.forEach((q) => { r[q.id] = clamp(Math.round(3 + (rnd() - 0.5) * 3), 1, 5); });
     }
     READING_QS.forEach((q) => { r[q.id] = 'ABCD'[rnd() < 0.55 - heavy * 0.2 ? q.correct : Math.floor(rnd() * 4)]; });
@@ -248,7 +248,7 @@ function sections(rows, all, ctx) {
   return [
     overview(rows), gradeCompare(rows), groupCompare(rows), correlations(rows), proofSection(rows, ctx),
     '<h3 class="sec">Thống kê từng câu hỏi</h3>',
-    part1(rows), part2(rows), part3(rows), part4(rows), legacy(rows),
+    part1(rows), part2(rows), part3(rows), legacy(rows),
   ].join('');
 }
 
@@ -295,8 +295,7 @@ function gradeCompare(rows) {
   const t2 = table(['Tỷ lệ theo khối', ...GRADES],
     [['Xem ≥ 2 giờ/ngày (ngày đi học)', ...share((r) => ['2–3 giờ', '3–4 giờ', 'Trên 4 giờ'].includes(r.q2_weekday_hours))],
       ['Xem khi đang học (thường xuyên/luôn luôn)', ...share((r) => ['Thường xuyên', 'Luôn luôn'].includes(r.q5_during_study))],
-      ['Xem trước khi ngủ hoặc trên giường', ...share((r) => (r.q4_time_slots || []).some((x) => ['Ngay trước khi ngủ', 'Sau khi đã nằm trên giường'].includes(x)))],
-      ['Cho rằng video ảnh hưởng tiêu cực', ...share((r) => ['Hơi tiêu cực', 'Tiêu cực rõ rệt'].includes(r.n1_impact_perception))]]);
+      ['Xem trước khi ngủ hoặc trên giường', ...share((r) => (r.q4_time_slots || []).some((x) => ['Ngay trước khi ngủ', 'Sau khi đã nằm trên giường'].includes(x)))]]);
   const sc = metrics.slice(1, 5);
   const ch = chartBox(barCfg(sc.map((m) => m[0]), GRADES.map((n, i) => ({ label: n, data: sc.map(([, f]) => Math.round((mean(g[i].map(f)) || 0) * 100) / 100) })), { max: 5 }), 280);
   return `<h3 class="sec">So sánh theo khối lớp</h3>${card('Khác biệt giữa lớp 10, 11, 12', t + t2 + ch + '<p class="hint">Dấu * là khác biệt có ý nghĩa thống kê (p &lt; 0,05) theo kiểm định ANOVA một yếu tố. Khối có n nhỏ (&lt; 10) chỉ nên xem tham khảo. Biểu đồ dùng thang 0–5 (điểm đọc hiểu là /4).</p>')}`;
@@ -417,28 +416,19 @@ function part2(rows) {
 }
 
 function part3(rows) {
-  const out = ['<h3 class="sec">Phần 3. Nhận thức và mong muốn</h3>'];
-  PART3.filter((q) => q.type !== 'text').forEach((q) => out.push(catCard(q, rows)));
-  const txt = rows.filter((r) => r.n5_open_feedback && String(r.n5_open_feedback).trim());
-  out.push(card(`<span class="qno">N5</span> Ý kiến mở <small>${txt.length} câu trả lời</small>`, txt.length
-    ? `<div class="table-wrap open"><table class="data"><thead><tr><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${txt.map((r) => `<tr><td>${esc(new Date(r.created_at).toLocaleDateString('vi-VN'))}</td><td>${esc(r.n5_open_feedback)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Chưa có ý kiến.</p>'));
-  return out.join('');
-}
-
-function part4(rows) {
-  const out = ['<h3 class="sec">Phần 4. Bài đọc hiểu</h3>'];
+  const out = ['<h3 class="sec">Phần 3. Bài đọc hiểu</h3>'];
   const secs = rows.map((r) => r.reading_duration_sec);
   const speed = rows.map((r) => (r.reading_duration_sec > 0 ? READING_WORDS / (r.reading_duration_sec / 60) : null));
   out.push(numericCard('Thời gian đọc đoạn văn (giây)', secs, [[0, 60, '< 60'], [60, 120, '60–120'], [120, 180, '120–180'], [180, 240, '180–240'], [240, 360, '240–360'], [360, 1e9, '> 360']], ' giây'));
   out.push(numericCard(`Tốc độ đọc (chữ/phút, đoạn văn ${READING_WORDS} chữ)`, speed, [[0, 100, '< 100'], [100, 200, '100–200'], [200, 300, '200–300'], [300, 400, '300–400'], [400, 1e9, '> 400']], ' chữ/phút'));
-  // 4B
+  // 3B
   const L = 'ABCD';
   const rowsQ = READING_QS.map((q) => {
     const ans = rows.map((r) => r[q.id]).filter(Boolean);
     return [`<b>${esc(q.no)}</b> ${esc(q.text)}`, ans.length, fmtPct(pct(ans.filter((a) => a === L[q.correct]).length, ans.length)), ...L.split('').map((l) => fmtPct(pct(ans.filter((a) => a === l).length, ans.length)) + (l === L[q.correct] ? ' ✔' : ''))];
   });
   const sc = [0, 1, 2, 3, 4].map((k) => rows.filter((r) => r.reading_score === k).length);
-  out.push(card('Câu hỏi đọc hiểu 4B: tỷ lệ đúng và phân bố đáp án', table(['Câu', 'n', '% đúng', 'A', 'B', 'C', 'D'], rowsQ)
+  out.push(card('Câu hỏi đọc hiểu 3B: tỷ lệ đúng và phân bố đáp án', table(['Câu', 'n', '% đúng', 'A', 'B', 'C', 'D'], rowsQ)
     + `<div class="split">${table(['Điểm đọc hiểu', 'n', '%'], sc.map((c, k) => [k + '/4', c, fmtPct(pct(c, rows.length))]))}${chartBox(barCfg(['0', '1', '2', '3', '4'], [{ label: 'Số phiếu', data: sc }]), 200)}</div>`));
   DG.forEach((q) => {
     if (q.type === 'single') out.push(catCard(q, rows));
@@ -450,7 +440,7 @@ function part4(rows) {
   });
   const tab = rows.map((r) => r.tab_switch_count), tab4 = rows.map((r) => r.tab_switch_count_part4), bl = rows.map((r) => r.blur_count), bl4 = rows.map((r) => r.blur_count_part4);
   const pos = (a) => fmtPct(pct(nums(a).filter((x) => x > 0).length, nums(a).length));
-  out.push(card('Số lần chuyển tab / mất focus', table(['Chỉ số', 'Cả bài', 'Riêng Phần 4'], [
+  out.push(card('Số lần chuyển tab / mất focus', table(['Chỉ số', 'Cả bài', 'Riêng bài đọc'], [
     ['Chuyển tab: trung bình', fmt(mean(tab)), fmt(mean(tab4))], ['Chuyển tab: trung vị', fmt(median(tab)), fmt(median(tab4))], ['Tỷ lệ có ít nhất 1 lần chuyển tab', pos(tab), pos(tab4)],
     ['Mất focus cửa sổ: trung bình', fmt(mean(bl)), fmt(mean(bl4))], ['Tỷ lệ có ít nhất 1 lần mất focus', pos(bl), pos(bl4)],
     ['Thời gian làm form trước bài đọc (giây): TB', fmt(mean(rows.map((r) => r.pre_reading_duration_sec)), 0), '–'], ['Tổng thời gian làm form (giây): TB', fmt(mean(rows.map((r) => r.total_form_duration_sec)), 0), '–'],
@@ -460,19 +450,21 @@ function part4(rows) {
 
 // Các câu đã bỏ khỏi form: chỉ hiện khi còn phiếu cũ có trả lời, để dữ liệu cũ không bị mất khỏi thống kê.
 function legacy(rows) {
-  const qs = [LEGACY_Q6, ...LEGACY_ENV, LEGACY_DG2];
+  const qs = [LEGACY_Q6, ...LEGACY_ENV, LEGACY_DG2, ...LEGACY_PART3.filter((q) => q.type !== 'text')];
+  const open = LEGACY_PART3.find((q) => q.type === 'text');
+  const txt = rows.filter((r) => r[open.id] && String(r[open.id]).trim());
   const has = (q) => rows.some((r) => r[q.id] != null);
   const used = qs.filter(has);
   const lk = LEGACY_LIKERT.filter(has);
-  if (!used.length && !lk.length) return '';
-  const nOld = rows.filter((r) => [...qs, ...LEGACY_LIKERT].some((q) => r[q.id] != null)).length;
+  if (!used.length && !lk.length && !txt.length) return '';
+  const nOld = rows.filter((r) => [...qs, ...LEGACY_LIKERT, open].some((q) => r[q.id] != null)).length;
   const likertCard = lk.length ? card('Các câu thang 1–5 đã bỏ (giá trị gốc, chưa đảo chiều)', table(['Câu', 'n', 'TB', 'Trung vị', 'SD', '% chọn 4–5'], lk.map((q) => {
     const v = nums(rows.map((r) => r[q.id]));
     return [esc(q.text), v.length, fmt(mean(v)), fmt(median(v)), fmt(sd(v)), fmtPct(pct(v.filter((y) => y >= 4).length, v.length))];
   }))) : '';
   return `<h3 class="sec">Câu hỏi đã bỏ khỏi form (chỉ gồm phiếu cũ)</h3>
     <p class="hint">Các câu dưới đây không còn trong form. Số liệu lấy từ ${nOld} phiếu đã gửi trước khi bỏ, nên n nhỏ hơn tổng số phiếu.
-    Gồm: Câu 6 cũ (số lần mở ứng dụng mỗi ngày), M1–M8 (phần 4A cũ về môi trường làm bài đọc), DG1–DG3 (tự đánh giá sau bài đọc), GN4 và thang CX.</p>${used.map((q) => catCard(q, rows)).join('')}${likertCard}`;
+    Gồm: Câu 6 cũ (số lần mở ứng dụng mỗi ngày), M1–M8 (phần 4A cũ về môi trường làm bài đọc), DG1–DG3 (tự đánh giá sau bài đọc), GN4, thang CX và toàn bộ Phần 3 cũ (N1–N5: nhận thức và mong muốn).</p>${used.map((q) => catCard(q, rows)).join('')}${likertCard}${txt.length ? card(`<span class="qno">${esc(open.no)}</span> Ý kiến mở <small>${txt.length} câu trả lời</small>`, `<div class="table-wrap open"><table class="data"><thead><tr><th>Ngày</th><th>Nội dung</th></tr></thead><tbody>${txt.map((r) => `<tr><td>${esc(new Date(r.created_at).toLocaleDateString('vi-VN'))}</td><td>${esc(r[open.id])}</td></tr>`).join('')}</tbody></table></div>`) : ''}`;
 }
 
 // ------------------------------------------------------------ Ảnh, lưu số liệu, xóa ảnh

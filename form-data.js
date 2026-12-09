@@ -4,13 +4,13 @@ export const TITLE = 'Khảo sát thói quen xem video ngắn và khả năng t�
 
 export const INTRO = {
   greeting:
-    'Chào bạn! Đây là khảo sát của nhóm nghiên cứu học sinh trường THPT Chuyên Lương Thế Vinh về thói quen xem video ngắn (TikTok, Reels, YouTube Shorts…) và khả năng tập trung. Khảo sát gồm 4 phần, mất khoảng 12–15 phút. Bạn nên làm một lần cho xong, không tạm dừng giữa chừng.',
+    'Chào bạn! Đây là khảo sát của nhóm nghiên cứu học sinh trường THPT Chuyên Lương Thế Vinh về thói quen xem video ngắn (TikTok, Reels, YouTube Shorts…) và khả năng tập trung. Khảo sát gồm 3 phần, mất khoảng 12–15 phút. Bạn nên làm một lần cho xong, không tạm dừng giữa chừng.',
   bullets: [
     'Hoàn toàn ẩn danh, không thu thập tên, lớp hay email.',
     'Kết quả chỉ dùng cho nghiên cứu, không ảnh hưởng đến điểm số hay đánh giá của bạn.',
     'Ảnh Screen Time chỉ dùng để đối chiếu số liệu và sẽ được xóa sau khi nhập số liệu.',
     'Bạn có thể dừng bất cứ lúc nào.',
-    'Hãy trả lời trung thực. Riêng Phần 4 là bài đọc hiểu: hãy đọc như bình thường, không tra cứu, không trao đổi với bạn khác.',
+    'Hãy trả lời trung thực. Riêng Phần 3 là bài đọc hiểu: hãy đọc như bình thường, không tra cứu, không trao đổi với bạn khác.',
   ],
   consent: 'Tôi đồng ý tham gia khảo sát (bắt buộc để tiếp tục)',
 };
@@ -108,8 +108,9 @@ export const SCALES = [
   ] },
 ];
 
-// ---------- Phần 3 ----------
-export const PART3 = [
+// ---------- Phần 3 cũ (Nhận thức và mong muốn, N1–N5): đã bỏ khỏi form ----------
+// Chỉ dùng cho trang thống kê, để vẫn xem được các phiếu cũ.
+export const LEGACY_PART3 = [
   { id: 'n1_impact_perception', no: 'N1', type: 'single', text: 'Bạn có cho rằng video ngắn ảnh hưởng đến việc học của mình?',
     options: ['Tích cực rõ rệt', 'Hơi tích cực', 'Không ảnh hưởng', 'Hơi tiêu cực', 'Tiêu cực rõ rệt'] },
   { id: 'n2_tried_reduce', no: 'N2', type: 'single', text: 'Bạn đã từng thử giảm thời gian xem chưa?',
@@ -122,7 +123,7 @@ export const PART3 = [
     text: 'Điều bạn muốn nhà trường hoặc bạn bè biết về chuyện xem video ngắn và việc học là gì?', hint: 'Không bắt buộc.' },
 ];
 
-// ---------- Phần 4 ----------
+// ---------- Phần 3. Bài đọc hiểu ----------
 
 export const READING = {
   prep: {
