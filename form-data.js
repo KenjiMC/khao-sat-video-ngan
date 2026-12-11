@@ -173,7 +173,7 @@ export const READING_QS = [
     options: ['Vì thực tế hiện nay không ai còn phải làm nhiều việc một lúc',
       'Vì việc khó cần chú ý liên tục, dàn trải thì việc nào cũng nông',
       'Vì làm nhiều việc cùng lúc chỉ gây hại cho người còn nhỏ tuổi',
-      'Vì người làm nhiều việc cùng lúc thường mất nhiều thời gian hơn hẳn'] },
+      'Vì người làm nhiều việc cùng lúc thường mất hứng thú với việc học'] },
 ];
 
 export const DG = [
