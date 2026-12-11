@@ -1,6 +1,4 @@
 // =====================================================================
-//  CẤU HÌNH: sửa 3 dòng dưới đây (xem README.md)
-// =====================================================================
 const SUPABASE_URL = 'https://fssriugwrecttiwwgcyn.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_W99efhmQHXVUpsytaSn65Q_gCH4qg8Z';
 const ADMIN_EMAILS = ['trinhtankhang6@gmail.com']; // Gmail được xem trang quản trị (phải trùng với hàm is_admin() trong schema.sql)
