@@ -4,7 +4,7 @@ export const TITLE = 'Khảo sát thói quen xem video ngắn và khả năng t�
 
 export const INTRO = {
   greeting:
-    'Chào bạn! Đây là khảo sát của nhóm nghiên cứu học sinh trường THPT Chuyên Lương Thế Vinh về thói quen xem video ngắn (TikTok, Reels, YouTube Shorts…) và khả năng tập trung. Khảo sát gồm 3 phần, mất khoảng 12–15 phút. Bạn nên làm một lần cho xong, không tạm dừng giữa chừng.',
+    'Chào bạn! Đây là khảo sát của nhóm nghiên cứu học sinh trường THPT Chuyên Lương Thế Vinh về thói quen xem video ngắn (TikTok, Reels, YouTube Shorts…) và khả năng tập trung. Khảo sát gồm 3 phần, mất khoảng 5-10 phút. Bạn nên làm một lần cho xong, không tạm dừng giữa chừng.',
   bullets: [
     'Hoàn toàn ẩn danh, không thu thập tên, lớp hay email.',
     'Kết quả chỉ dùng cho nghiên cứu, không ảnh hưởng đến điểm số hay đánh giá của bạn.',
