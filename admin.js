@@ -510,15 +510,16 @@ async function deleteProof(ctx, all, id, redraw) {
 function exportCsv(all) {
   if (!all.length) { alert('Chưa có dữ liệu.'); return; }
   const base = [...new Set(all.flatMap((r) => Object.keys(r).filter((k) => k !== '_s')))];
-  const extra = ['grade_num', 'is_excluded', 'score_TT', 'score_LV', 'score_GN', 'reading_words_per_min'];
+  const extra = ['grade_num', 'is_excluded', 'score_TT', 'score_LV', 'score_GN', 'reading_words_per_min', 'q9_min_tiktok', 'q9_min_youtube', 'q9_min_facebook', 'q9_min_instagram', 'q9_min_other', 'q9_other_app_name'];
   const cell = (v) => {
     if (v == null) return '';
-    const s = Array.isArray(v) ? v.join('; ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    const s = Array.isArray(v) ? (v.some((x) => x && typeof x === 'object') ? JSON.stringify(v) : v.join('; ')) : typeof v === 'object' ? JSON.stringify(v) : String(v);
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const lines = [[...base, ...extra].join(',')];
   all.forEach((r) => {
-    const ex = [({ 'Lớp 10': 10, 'Lớp 11': 11, 'Lớp 12': 12 })[r.grade] ?? '', isNoisy(r), ...['TT', 'LV', 'GN'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : ''];
+    const ex = [({ 'Lớp 10': 10, 'Lớp 11': 11, 'Lớp 12': 12 })[r.grade] ?? '', isNoisy(r), ...['TT', 'LV', 'GN'].map((c) => (r._s[c] == null ? '' : r._s[c].toFixed(3))), r.reading_duration_sec > 0 ? (READING_WORDS / (r.reading_duration_sec / 60)).toFixed(1) : '',
+      ...[0, 1, 2, 3, 4].map((i) => (r.q9_app_durations_json || [])[i]?.minutes_per_day ?? ''), (r.q9_app_durations_json || [])[4]?.app && (r.q9_app_durations_json[4].minutes_per_day > 0) ? r.q9_app_durations_json[4].app : ''];
     lines.push([...base.map((k) => cell(r[k])), ...ex.map(cell)].join(','));
   });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
